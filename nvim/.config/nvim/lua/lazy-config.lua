@@ -26,6 +26,7 @@ require("lazy").setup({
 	require("plugins.treesitter"),
 	require("plugins.smear-cursor"),
 	require("plugins.tiny-inline-diagnostic"),
+	require("plugins.git-signs"),
 	require("plugins.git-conflict"),
 	require("plugins.venv-selector"),
 }, {

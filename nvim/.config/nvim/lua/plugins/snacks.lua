@@ -453,11 +453,11 @@ return {
 			desc = "[N]ote [B]uffer",
 		},
 		{
-			"<leader>lg",
+			"<leader>gg",
 			function()
 				Snacks.lazygit()
 			end,
-			desc = "[L]azy [G]it",
+			desc = "[G]it [G]ui (lazygit)",
 		},
 		{
 			"<leader>bd",
@@ -480,8 +480,38 @@ return {
 			end,
 			desc = "[U]I [C]olorscheme",
 		},
+		{
+			"<leader>ut",
+			function()
+				local open = Snacks.picker.get({ source = "explorer" })[1]
+				if open then
+					open:close()
+				else
+					Snacks.explorer({ auto_close = false, layout = { preset = "sidebar", layout = { position = "right" } } })
+				end
+			end,
+			desc = "[U]I [T]ree (toggle sidebar)",
+		},
 	},
 	init = function()
+		-- Close the explorer sidebar when the last real window quits, so one :q is enough
+		vim.api.nvim_create_autocmd("QuitPre", {
+			callback = function()
+				local explorer = Snacks.picker.get({ source = "explorer" })[1]
+				if not explorer then
+					return
+				end
+				local real = vim.tbl_filter(function(win)
+					return vim.api.nvim_win_get_config(win).relative == ""
+						and not vim.bo[vim.api.nvim_win_get_buf(win)].filetype:match("^snacks_")
+				end, vim.api.nvim_tabpage_list_wins(0))
+				if #real <= 1 then
+					explorer:close()
+					-- picker:close() destroys windows on a schedule, too late for this quit
+					explorer.layout:close()
+				end
+			end,
+		})
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "VeryLazy",
 			callback = function()
